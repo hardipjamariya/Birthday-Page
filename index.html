@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  background:black;
+  overflow:hidden;
+  font-family:Arial;
+  color:#00ffff;
+  text-align:center;
+}
+
+/* 🎂 TITLE */
+h1{
+  position:absolute;
+  top:15px;
+  width:100%;
+  font-size:clamp(26px,6vw,60px);
+  text-shadow:0 0 25px cyan;
+  padding:0 10px;
+}
+
+/* 📸 PHOTOS AREA */
+.photos{
+  position:absolute;
+  bottom:10px;
+  width:100%;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:12px;
+  padding:10px;
+}
+
+/* 📸 CARD */
+.card{
+  width:min(42vw,190px);
+  aspect-ratio:3/4;
+  background:#050014;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 0 18px cyan;
+  position:relative;
+  transition:0.4s;
+}
+
+.card:hover,
+.card:active{
+  transform:scale(1.1);
+}
+
+.card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+
+/* 💌 MESSAGE */
+.msg{
+  position:absolute;
+  bottom:0;
+  background:rgba(0,0,0,0.7);
+  width:100%;
+  padding:8px;
+  opacity:0;
+  transition:0.4s;
+  font-size:14px;
+}
+
+.card:hover .msg,
+.card:active .msg{
+  opacity:1;
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="title"></h1>
+<div class="photos" id="photos"></div>
+
+<script>
+/* 🎂 NAME FROM LINK */
+const name = new URLSearchParams(window.location.search).get("name") || "Best Friend";
+document.getElementById("title").innerHTML =
+"🎂 Happy Birthday <span style='color:#ff00ff'>"+name+"</span> 🎂";
+
+/* ⭐ THREE JS SCENE */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight,0.1,1000);
+const renderer = new THREE.WebGLRenderer({alpha:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+camera.position.z = 20;
+
+/* ⭐ STARS */
+const starGeo = new THREE.BufferGeometry();
+let pos=[];
+for(let i=0;i<1500;i++){
+  pos.push((Math.random()-0.5)*200);
+  pos.push((Math.random()-0.5)*200);
+  pos.push((Math.random()-0.5)*200);
+}
+starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos,3));
+const stars = new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x00ffff,size:0.7}));
+scene.add(stars);
+
+/* 🎈 BALLOONS */
+let balloons=[];
+for(let i=0;i<20;i++){
+  const b=new THREE.Mesh(
+    new THREE.SphereGeometry(0.7,20,20),
+    new THREE.MeshBasicMaterial({color:Math.random()>0.5?0xff00ff:0x00ffff})
+  );
+  b.position.set((Math.random()-0.5)*30,-15-Math.random()*20,(Math.random()-0.5)*10);
+  scene.add(b);
+  balloons.push(b);
+}
+
+/* 💖 HEARTS */
+let hearts=[];
+for(let i=0;i<15;i++){
+  const h=new THREE.Mesh(
+    new THREE.TorusGeometry(0.6,0.25,16,100),
+    new THREE.MeshBasicMaterial({color:0xff00ff})
+  );
+  h.position.set((Math.random()-0.5)*30,-15-Math.random()*20,(Math.random()-0.5)*10);
+  scene.add(h);
+  hearts.push(h);
+}
+
+/* 🎬 ANIMATION */
+function animate(){
+  requestAnimationFrame(animate);
+
+  balloons.forEach(b=>{
+    b.position.y+=0.04;
+    if(b.position.y>15) b.position.y=-15;
+  });
+
+  hearts.forEach(h=>{
+    h.rotation.x+=0.05;
+    h.rotation.y+=0.05;
+    h.position.y+=0.03;
+    if(h.position.y>15) h.position.y=-15;
+  });
+
+  stars.rotation.y+=0.0005;
+  renderer.render(scene,camera);
+}
+animate();
+
+/* 📱 RESIZE FIX */
+window.addEventListener("resize", ()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+/* 📸 AUTO SLIDESHOW PHOTOS */
+const photos=[
+ ["Asset/a.png","Asset/b.png","Asset/c.png"],
+ ["Asset/a.png","Asset/b.png"],
+ ["Asset/a.png","Asset/c.png"]
+];
+
+const msgs=[
+ "Best memories 💖",
+ "Stay happy 🎉",
+ "You are amazing 😄"
+];
+
+const photoDiv=document.getElementById("photos");
+
+photos.forEach((arr,i)=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  const img=document.createElement("img");
+  img.src=arr[0];
+  card.appendChild(img);
+
+  const msg=document.createElement("div");
+  msg.className="msg";
+  msg.innerText=msgs[i];
+  card.appendChild(msg);
+
+  let index=0;
+  setInterval(()=>{
+    index=(index+1)%arr.length;
+    img.src=arr[index];
+  },3000);
+
+  photoDiv.appendChild(card);
+});
+</script>
+
+</body>
+</html>
